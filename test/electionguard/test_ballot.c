@@ -3,6 +3,8 @@
 
 #include <assert.h>
 #include <electionguard/ballot.h>
+#include <inttypes.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 bool strings_are_equal(char *expected, char *actual);
@@ -91,7 +93,7 @@ bool test_ballot_property_getters()
         }
 
         char expected_contest_id[50];
-        sprintf(expected_contest_id, "contest-%lu-id", i + 1);
+        snprintf(expected_contest_id, sizeof(expected_contest_id), "contest-%" PRIu64 "-id", i + 1);
         assert(strings_are_equal(expected_contest_id, contest_id) == true);
 
         // iterate over the selections in the contest
@@ -107,8 +109,9 @@ bool test_ballot_property_getters()
                 assert(false);
             }
 
-            char expected_selection_id[50];
-            sprintf(expected_selection_id, "contest-%lu-selection-%lu-id", i + 1, j + 1);
+            char expected_selection_id[64];
+            snprintf(expected_selection_id, sizeof(expected_selection_id),
+                     "contest-%" PRIu64 "-selection-%" PRIu64 "-id", i + 1, j + 1);
             assert(strings_are_equal(expected_selection_id, selection_id) == true);
 
             free(selection_id);

@@ -183,6 +183,11 @@ target_include_directories(${META_PROJECT_TARGET}
 add_library(nlohmann_json INTERFACE IMPORTED)
 target_include_directories(nlohmann_json INTERFACE ${nlohmann_json_SOURCE_DIR}/include)
 
+# Treat spdlog and its bundled fmt headers as third-party headers.
+target_include_directories(${META_PROJECT_TARGET} SYSTEM PRIVATE
+    $<TARGET_PROPERTY:spdlog::spdlog_header_only,INTERFACE_INCLUDE_DIRECTORIES>
+)
+
 if(MINGW)
     target_link_libraries(${META_PROJECT_TARGET} PRIVATE date::date nlohmann_json spdlog::spdlog_header_only Threads::Threads)
 
@@ -265,8 +270,8 @@ if(OPTION_ENABLE_TESTS)
         target_compile_options(${META_PROJECT_TARGET} PUBLIC -Wno-static-in-inline)
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
         message("++ Configuring compile options for GNU")
-        target_compile_options(${META_PROJECT_TARGET} PUBLIC -Wno-effc++)
-        target_compile_options(${META_PROJECT_TARGET} PUBLIC -Wno-old-style-cast)
+        target_compile_options(${META_PROJECT_TARGET} PUBLIC $<$<COMPILE_LANGUAGE:CXX>:-Wno-effc++>)
+        target_compile_options(${META_PROJECT_TARGET} PUBLIC $<$<COMPILE_LANGUAGE:CXX>:-Wno-old-style-cast>)
         target_compile_options(${META_PROJECT_TARGET} PUBLIC -Wno-unused-but-set-parameter)
         target_compile_options(${META_PROJECT_TARGET} PUBLIC -Wno-unused-but-set-variable)
     endif()
