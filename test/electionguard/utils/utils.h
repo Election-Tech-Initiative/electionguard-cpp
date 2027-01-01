@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-static bool strings_are_equal(char *expected, char *actual)
+static inline bool strings_are_equal(char *expected, char *actual)
 {
     while (*expected == *actual) {
         if (*expected == '\0' || *actual == '\0') {

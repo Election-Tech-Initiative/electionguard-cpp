@@ -20,7 +20,7 @@ namespace electionguard
     inline bool is_little_endian()
     {
         const unsigned one = 1U;
-        return reinterpret_cast<const char *>(&one) + sizeof(unsigned) - 1;
+        return *reinterpret_cast<const unsigned char *>(&one) == 1U;
     }
 
     inline bool isPowerOfTwo(uint64_t x) { return x && !(x & (x - 1)); }

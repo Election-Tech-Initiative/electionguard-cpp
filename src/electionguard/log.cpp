@@ -106,25 +106,25 @@ namespace electionguard
         }
     };
 
-    void Log::trace(string msg, const char *caller) { Impl::instance().logger->trace(msg); }
+    void Log::trace(string msg, const char *) { Impl::instance().logger->trace(msg); }
     void Log::trace(string msg, DomainLoggableType obj, const char *caller)
     {
         Impl::instance().logger->trace("{}::{}: {}", caller, msg, format(obj));
     }
 
-    void Log::debug(string msg, const char *caller) { Impl::instance().logger->debug(msg); }
+    void Log::debug(string msg, const char *) { Impl::instance().logger->debug(msg); }
     void Log::debug(string msg, DomainLoggableType obj, const char *caller)
     {
         Impl::instance().logger->debug("{}::{}: {}", caller, msg, format(obj));
     }
 
-    void Log::info(string msg, const char *caller) { Impl::instance().logger->info(msg); }
+    void Log::info(string msg, const char *) { Impl::instance().logger->info(msg); }
     void Log::info(string msg, DomainLoggableType obj, const char *caller)
     {
         Impl::instance().logger->info("{}::{}: {}", caller, msg, format(obj));
     }
 
-    void Log::warn(string msg, const char *caller) { Impl::instance().logger->warn(msg); }
+    void Log::warn(string msg, const char *) { Impl::instance().logger->warn(msg); }
     void Log::warn(string msg, DomainLoggableType obj, const char *caller)
     {
         Impl::instance().logger->warn("{}::{}: {}", caller, msg, format(obj));
