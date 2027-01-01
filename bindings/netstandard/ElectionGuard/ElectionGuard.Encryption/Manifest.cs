@@ -966,21 +966,54 @@ namespace ElectionGuard
         }
 
         /// <Summary>
-        /// Name of the candidate
+        /// The first localized name, or null if no name is available.
         /// </Summary>
         public unsafe string Name
         {
             get
             {
-                var status = NativeInterface.Candidate.GetName(
-                    Handle, out IntPtr value);
-                if (status != Status.ELECTIONGUARD_STATUS_SUCCESS)
+                var candidate = Handle ?? throw new ObjectDisposedException(nameof(Candidate));
+                var referenceAdded = false;
+                try
                 {
-                    throw new ElectionGuardException($"Candidate Error Name: {status}");
+                    // The native candidate owns the name and its language entries.
+                    candidate.DangerousAddRef(ref referenceAdded);
+                    var status = NativeInterface.Candidate.GetName(candidate, out var value);
+                    if (status != Status.ELECTIONGUARD_STATUS_SUCCESS)
+                    {
+                        throw new ElectionGuardException($"Candidate Error Name: {status}");
+                    }
+                    if (value == null)
+                    {
+                        return null;
+                    }
+
+                    using (var name = new NativeInternationalizedText(value))
+                    {
+                        if (NativeInterface.InternationalizedText.GetTextSize(name) == 0)
+                        {
+                            return null;
+                        }
+
+                        status = NativeInterface.InternationalizedText.GetTextAtIndexRef(name, 0, out var text);
+                        if (status != Status.ELECTIONGUARD_STATUS_SUCCESS)
+                        {
+                            throw new ElectionGuardException($"Candidate Error Name: {status}");
+                        }
+
+                        using (var language = new Language(new NativeLanguage(text)))
+                        {
+                            return language.Value;
+                        }
+                    }
                 }
-                var data = Marshal.PtrToStringAnsi(value);
-                NativeInterface.Memory.FreeIntPtr(value);
-                return data;
+                finally
+                {
+                    if (referenceAdded)
+                    {
+                        candidate.DangerousRelease();
+                    }
+                }
             }
         }
 
