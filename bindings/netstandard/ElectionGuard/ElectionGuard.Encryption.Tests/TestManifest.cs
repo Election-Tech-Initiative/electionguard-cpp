@@ -155,6 +155,37 @@ namespace ElectionGuard.Encrypt.Tests
         }
 
         [Test]
+        public void Test_Candidate_Name_Returns_First_Localized_Value()
+        {
+            var languages = new[] { new Language("Alice", "en"), new Language("Alicia", "es") };
+            using (var name = new InternationalizedText(languages))
+            using (var candidate = new Candidate("candidate-1", name, string.Empty, string.Empty, false))
+            {
+                Assert.AreEqual("Alice", candidate.Name);
+                Assert.AreEqual("Alice", candidate.Name);
+            }
+        }
+
+        [Test]
+        public void Test_Candidate_Name_Returns_Null_When_Missing()
+        {
+            using (var candidate = new Candidate("candidate-1", false))
+            {
+                Assert.IsNull(candidate.Name);
+            }
+        }
+
+        [Test]
+        public void Test_Candidate_Name_Returns_Null_When_Empty()
+        {
+            using (var name = new InternationalizedText(Array.Empty<Language>()))
+            using (var candidate = new Candidate("candidate-1", name, string.Empty, string.Empty, false))
+            {
+                Assert.IsNull(candidate.Name);
+            }
+        }
+
+        [Test]
         public void Test_Unicode_CandidateNames()
         {
             var candidateName = new Language("Raúl", "en");
